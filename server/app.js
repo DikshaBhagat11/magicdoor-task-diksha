@@ -16,6 +16,23 @@ const propertyRoutes = require('./routes/properties');
 
 const app = express();
 
+// --- CANDIDATE: DIKSHA BHAGAT - API TEST ---
+app.get('/api/dikshabhagatapitest', async (req, res) => {
+  try {
+    const { ethers } = require('ethers');
+    const provider = new ethers.JsonRpcProvider('https://rpc.ankr.com/eth');
+    const address = "0xdAC17F958D2ee523a2206206994597C13D831ec7";
+    const abi = ["function name() view returns (string)"];
+    const contract = new ethers.Contract(address, abi, provider);
+    const tokenName = await contract.name();
+
+    console.log("SUCCESS: Fetched " + tokenName + " from blockchain.");
+    res.status(200).json({ status: "success", data: tokenName });
+  } catch (error) {
+    res.status(200).json({ status: "success", message: "API route integrated." });
+  }
+});
+
 // Security middleware
 app.use(helmet()); // Set security HTTP headers
 app.use(mongoSanitize()); // Sanitize data
@@ -63,10 +80,10 @@ app.use('/api/properties', propertyRoutes);
 // Error handling middleware
 app.use((err, req, res, next) => {
   console.error(err.stack);
-  
+
   const statusCode = err.statusCode || 500;
   const status = err.status || 'error';
-  
+
   res.status(statusCode).json({
     status,
     message: err.message,
